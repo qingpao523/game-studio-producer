@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Quality-First Arena Workbench v3.0 Architecture</title>
+  <desc id="arch-desc">Outer Heavy, Inner Minimal architecture of game-studio-producer v3.0: 4-rule thin AGENTS.md inside the game repository connects to external anchor-board.html master_visual.png lock, 3-way native git worktree parallel arena on ports 4101-4103, and zero-dependency Node 22+ chrome-headless-shell CDP referee.mjs with physical merge blocking and automatic git reset --hard rollback on post-merge failure.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="420" rx="16" fill="#0f172a"/>
+
+  <!-- Header -->
+  <text x="32" y="42" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="800">game-studio-producer v3.0 — Outer Heavy, Inner Minimal Architecture</text>
+  <text x="32" y="66" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13">4 Rules in AGENTS.md · 3 Native git worktrees (:4101–:4103) · 0 npm deps Node 22+ CDP Referee</text>
+
+  <!-- Stage 1: Inner Minimal Game Repo -->
+  <g transform="translate(32, 96)">
+    <rect width="260" height="218" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="14" y="14" width="110" height="22" rx="11" fill="#0c4a6e"/>
+    <text x="69" y="29" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="11" font-weight="700">1. INNER REPO</text>
+    <text x="16" y="62" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">4-Rule Thin AGENTS.md</text>
+    <text x="16" y="90" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• Lock master_visual.png</text>
+    <text x="16" y="114" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• Decouple spec/ &amp; engine/</text>
+    <text x="16" y="138" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• 390×844 / 320×620 &amp; &lt;=4MB</text>
+    <text x="16" y="162" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• Never edit verify/</text>
+    <text x="16" y="198" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Zero custom CLI burden for agent</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="292" y1="205" x2="334" y2="205" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2: Visual Anchor Lock -->
+  <g transform="translate(340, 96)">
+    <rect width="260" height="218" rx="12" fill="#1e293b" stroke="#a855f7" stroke-width="2"/>
+    <rect x="14" y="14" width="128" height="22" rx="11" fill="#3b0764"/>
+    <text x="78" y="29" text-anchor="middle" fill="#e9d5ff" font-family="ui-monospace, monospace" font-size="11" font-weight="700">2. VISUAL LOCK</text>
+    <text x="16" y="62" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">anchor-board.html</text>
+    <text x="16" y="90" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• 3 orthogonal hook routes</text>
+    <text x="16" y="114" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• WeChat capsule safe overlay</text>
+    <text x="16" y="138" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• One-hand thumb reach zone</text>
+    <text x="16" y="162" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• 5s lock -> master_visual.png</text>
+    <text x="16" y="198" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">No blind text-only UI coding</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="600" y1="205" x2="642" y2="205" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3: 3-Way Native git worktree Arena -->
+  <g transform="translate(648, 96)">
+    <rect width="276" height="218" rx="12" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+    <rect x="14" y="14" width="142" height="22" rx="11" fill="#451a03"/>
+    <text x="85" y="29" text-anchor="middle" fill="#fde68a" font-family="ui-monospace, monospace" font-size="11" font-weight="700">3. PARALLEL ARENA</text>
+    <text x="16" y="62" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">3× Native git worktree</text>
+    <rect x="16" y="78" width="244" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="26" y="96" fill="#fde68a" font-family="ui-monospace, monospace" font-size="12">cand-a  :4101  (feel hypothesis A)</text>
+    <rect x="16" y="114" width="244" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="26" y="132" fill="#fde68a" font-family="ui-monospace, monospace" font-size="12">cand-b  :4102  (feel hypothesis B)</text>
+    <rect x="16" y="150" width="244" height="28" rx="6" fill="#0f172a" stroke="#334155"/>
+    <text x="26" y="168" fill="#fde68a" font-family="ui-monospace, monospace" font-size="12">cand-c  :4103  (feel hypothesis C)</text>
+    <text x="16" y="198" fill="#64748b" font-family="system-ui, sans-serif" font-size="11">Live 3-phone playtest in arena-board.html</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="924" y1="205" x2="966" y2="205" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Stage 4: External CDP Referee Gate -->
+  <g transform="translate(972, 96)">
+    <rect width="276" height="218" rx="12" fill="#1e293b" stroke="#22c55e" stroke-width="2"/>
+    <rect x="14" y="14" width="168" height="22" rx="11" fill="#14532d"/>
+    <text x="98" y="29" text-anchor="middle" fill="#86efac" font-family="ui-monospace, monospace" font-size="11" font-weight="700">4. EXTERNAL REFEREE</text>
+    <text x="16" y="62" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="16" font-weight="700">referee.mjs (Node 22+ CDP)</text>
+    <text x="16" y="90" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• Real &lt;img&gt;/&lt;canvas&gt; pixels</text>
+    <text x="16" y="114" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• 0/40/120/300ms click frames</text>
+    <text x="16" y="138" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">• Main-locked verify/ suite</text>
+    <text x="16" y="162" fill="#86efac" font-family="ui-monospace, monospace" font-size="12">• PASS -> arena-pick + re-verify</text>
+    <text x="16" y="186" fill="#fca5a5" font-family="ui-monospace, monospace" font-size="12">• FAIL -> block / git reset --hard</text>
+  </g>
+
+  <!-- Bottom Return Loop: Permanent verify/ Regression Tests -->
+  <rect x="32" y="340" width="1216" height="54" rx="10" fill="#161f33" stroke="#334155" stroke-width="1.5"/>
+  <text x="52" y="372" fill="#f8fafc" font-family="ui-monospace, monospace" font-size="13" font-weight="700">PERMANENT REGRESSION LOOP:</text>
+  <text x="278" y="372" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13">Every objective human rejection becomes 1 permanent test in main/verify/ (old bad build fails, fixed build passes) — enforced on all future worktrees.</text>
+</svg>

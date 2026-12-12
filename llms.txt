@@ -27,8 +27,10 @@
 
 ## Key Files
 - `SKILL.md`: Agent skill workflow instructions and 4 quality bottom lines.
-- `README.md`: Chinese documentation with GEO framing and quickstart.
-- `README.en.md`: English documentation.
+- `README.md`: English primary documentation with GEO structure, 9-gate summary, FAQ, and quickstart.
+- `README_CN.md`: Simplified Chinese documentation.
+- `docs/assets/arena-preview.svg`: Semantic SVG UI mockup of the 3-way `arena-board.html` and physical `FAIL` merge gate.
+- `docs/assets/architecture.svg`: Semantic SVG architecture diagram of the 4-stage workbench pipeline.
 - `scripts/workbench.py`: Main CLI (`init`, `anchor-board`, `lock-anchor`, `verify`, `arena-start`, `arena-verify`, `arena-pick`, `arena-clean`, `grab-cache`).
 - `scripts/boards.py`: HTML generators for `anchor-board.html` and `arena-board.html`.
 - `scripts/referee.mjs`: Zero-dependency headless Chrome CDP runtime referee.

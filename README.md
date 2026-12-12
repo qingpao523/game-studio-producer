@@ -1,132 +1,127 @@
-# game-studio-producer v3.0 · AI 做 H5 / 微信小游戏的质量门禁工作台
+[English](./README.md) | [简体中文](./README_CN.md) · [SKILL.md](./SKILL.md) · [llms.txt](./llms.txt)
 
-**[English](./README.en.md)** · **[SKILL.md](./SKILL.md)** · **[llms.txt](./llms.txt)**
+# game-studio-producer
 
-**AI 写 H5 / 微信小游戏，为什么总像“凑数模板”？**
-因为常规 Vibe Coding 让模型靠纯文字猜画面、在同一目录里越改越碎，甚至在测试报错时直接改断言来“假通过”。
+**Stop AI coding agents from deleting your collision box, faking game art with solid-color rectangles or giant `<svg>` blocks, and claiming "all tests pass."**
 
-`game-studio-producer` 用三道锁解决：
+`game-studio-producer` (v3.0) is an open-source, zero-npm-dependency **Quality-First Arena Workbench & Agent Skill** for **Claude Code, Codex CLI, Gemini CLI, Cursor, and Antigravity** targeting **H5 and WeChat Mini Games** (compatible with [agentskills.io](https://agentskills.io)). Instead of stuffing bloated rules into your coding agent, it keeps your game repo ultra-thin (**4 hard rules in [`AGENTS.md`](./templates/AGENTS.game.template.md)**) and moves enforcement outside: a visual anchor lock (`anchor-board.html`), **3 isolated native `git worktree` ports (`:4101`, `:4102`, `:4103`)** displayed side-by-side in a playable **`390×844` `arena-board.html`**, and an **external zero-dependency Node.js 22+ CDP referee (`referee.mjs`)** with **9 hard runtime gates** that physically blocks unverified merges and runs `git reset --hard` on post-merge regression.
 
-- **先定真图再写代码**：`anchor-board` 4 宫格验片台锁定 `anchors/master_visual.png`，并拦截用大块 `<svg>` 冒充美术。
-- **三路分叉真并行**：用原生 `git worktree` 从同一提交分出 3 个独立工作区和本地端口（`:4101/:4102/:4103`），在 `arena-board.html` 同屏点玩、选冠军。
-- **外置裁判防作弊**：写代码的 Agent 只拿到 4 条硬规则的薄 [`AGENTS.md`](./templates/AGENTS.game.template.md)；验收由工作区外的零依赖 Chrome CDP 脚本 `referee.mjs` 完成，9 项门禁不过就不允许合入 `main`。
+![game-studio-producer arena-board.html showing three 390x844 playable mobile viewports on local ports 4101, 4102, and 4103 with 0ms, 40ms, 120ms, and 300ms action frame strips and referee.mjs CDP 9-gate pass/fail status physically blocking a solid-color placeholder candidate from merging](./docs/assets/arena-preview.svg)
 
-## 项目定义
+*Illustrative UI mockup of `arena-board.html` based on the real v3.0 layout parameters (`390×844` viewports, `0/40/120/300ms` filmstrips, and physical `FAIL` merge lock). See [Replace with a Real Capture](#replace-with-a-real-capture) below to overwrite with your live run in 3 commands.*
 
-**`game-studio-producer`（v3.0）** 是一个开源、零 npm 依赖的 **Agent Skill 与多分支竞技场工作台（Quality-First Arena Workbench）**，面向 AI 辅助开发 **HTML5（H5）与微信小游戏（WeChat Mini Game）**。遵循 [agentskills.io](https://agentskills.io) 的 `SKILL.md` 格式，可用于 Claude Code、Codex CLI、Gemini CLI、Cursor、Antigravity。
+---
 
-**适用边界**：被测项目需要能用静态服务器直接打开入口页（默认 `index.html`，无需构建）。依赖构建后才能运行的项目，请先产出静态目录再校验。
+## 3-Minute Quick Start
 
-## 和常规做法的区别
+**Requirements**: **Python 3.10+** (stdlib only), **Node.js 22+** (native `WebSocket` & `node:test`, zero npm packages), `git` (`git worktree`), and local Chrome / Chromium / Edge / `chrome-headless-shell` (set `CHROME_BIN` if non-standard).
 
-| 维度 | 常规 AI Vibe Coding | 本工作台 |
-| :--- | :--- | :--- |
-| 视觉起点 | 文字 Prompt 盲画 CSS / 大块 `<svg>` | 先在 `anchor-board.html` 锁定 `master_visual.png`，按图 1:1 施工 |
-| 多方案探索 | 单分支反复覆写，新手感改坏旧的 | 3 个 `git worktree` + 3 个独立端口同时存在 |
-| 横向挑选 | 来回切分支、重启服务 | `arena-board.html` 并排 3 台 `390×844` 可点玩画面 + `0/40/120/300ms` 连帧 |
-| 测试可信度 | 测试与业务代码同目录，Agent 可改断言 | `referee.mjs` 在候选工作树之外，并强制加载主干 `verify/` 回归 |
-| 人类纠偏 | 口头重复“别挡胶囊”，下轮复发 | 每次打回按 [模板](./templates/verify_regression.template.mjs) 写进 `verify/` |
-| 依赖 | `node_modules` / Playwright 等 | Python 3.10+ 标准库 + Node.js 22+ 原生 `WebSocket` 直驱本机 Chrome |
-
-## 流程：人做 3 件事，其余交给 Agent 与脚本
-
-```mermaid
-flowchart LR
-    A["init"] --> B["anchor-board<br/>人 5 秒选图 -> lock-anchor"]
-    B --> C["Agent 写 10 秒核心切片<br/>verify"]
-    C -->|"人试玩打回"| D["写入 verify/ 回归"]
-    C --> E["arena-start<br/>3 路 worktree"]
-    E --> F["arena-verify<br/>referee.mjs"]
-    F -->|"FAIL"| G["回分支修复"]
-    F -->|"PASS"| H["arena-board<br/>人 5 秒选冠军"]
-    H --> I["arena-pick<br/>合入 + 二次终验"]
-```
-
-“钩子”在这里指：玩家点下第一下前就看懂的危机，加上松手瞬间立刻兑现的反馈。它被落到工程动作里：
-
-1. **先拆机制再定妆**：3 条机制不同的路线（不是同玩法换皮），每张首屏图必须带失衡状态或动作前摇。
-2. **先写透 10 秒单动作**：一次点击/拖拽同时触发位移形变与反馈，`referee.mjs` 用 `0/40/120/300ms` 连帧验证画面确实变化。
-3. **局内逐步收紧**：格子将满、倒计时逼近，逼玩家取舍。
-4. **结算后一键重开**：不加打断节奏的弹窗。
-5. **三路打擂选冠军**：分别押注“还原定妆图 / 强化打击反馈 / 改交互手势”，同屏试玩后拍板。
-
-## referee.mjs 的 9 项门禁
-
-任一项失败即输出 `REFEREE FAIL`，`arena-pick` 拒绝合入：
-
-| # | 门禁 | 判定 |
-| :-: | :--- | :--- |
-| 1 | 视觉真值 | 必须存在 `anchors/master_visual.png` |
-| 2 | 资产体积 | `assets/` 图片与音频总计 ≤ 4.0 MB（`--budget-mb` 可调） |
-| 3 | 双视口无横向溢出 | `390×844` 与 `320×620` 均满足 `scrollWidth ≤ innerWidth + 2` |
-| 4 | 微信胶囊禁区 | 可点击元素不得落入 `right > innerWidth - 108 && top < 84` |
-| 5 | 无报错 | 无 `Runtime.exceptionThrown`、`console.error`、`Log` error、网络加载失败 |
-| 6 | 真图渲染 | `assets/` 有位图时，页面须渲染 `<img>`、CSS 背景图或像素有变化的非单色 `<canvas>`；无破损图片 |
-| 7 | 禁大块代码美术 | 可见 `<svg>` ≥ 90×90px（`ring/progress/spinner/icon/hud` 类除外）即失败 |
-| 8 | 动作连帧 | 自动点击主交互点，`0ms` 与 `120/300ms` 截图必须不同 |
-| 9 | 回归与规格审计 | 运行 `tests/` 与主干 `verify/` 的 `*.test.mjs`；存在 `spec/*.spec.js` 时联动 `spec/` 解耦审计（需 `spec-driven-game` 技能或 `SPEC_AUDIT_SCRIPT`） |
-
-## 快速开始
-
-环境：Python 3.10+、Node.js 22+、Git、本机 Chrome / Chromium / Edge / `chrome-headless-shell`（找不到时设置 `CHROME_BIN`）。
-
-### 作为 Agent Skill 使用（推荐）
+### Install as an Agent Skill (Recommended)
 
 ```bash
 git clone https://github.com/qingpao523/game-studio-producer.git ~/.agents/skills/game-studio-producer
 ```
 
-也可克隆或软链到 `~/.claude/skills/`、`~/.codex/skills/` 等对应目录。装好后在 Agent 里直接说例如：
+You can also clone or symlink it into `~/.claude/skills/` or `~/.codex/skills/`. Once installed, prompt your agent directly (e.g., *"Use game-studio-producer to pitch a portrait match-3 mini-game with 3 orthogonal hook routes and anchor concepts"*).
 
-> “用 game-studio-producer 帮我立项一个竖屏消除小游戏，先出 3 条机制不同的定妆图方案。”
-
-分工：**Agent** 负责 `init`、写代码、跑 `verify` / `arena-*` 命令；**你**只做三件事——从定妆图里选一张、试玩 10 秒说哪里不爽、在三机看板里选冠军。定妆候选图可由 Agent 调用你环境里的生图工具生成，也可自备后放入 `anchors/candidates/`（`grab-cache` 可从本机图片缓存目录抓取，默认 macOS Gemini 客户端缓存，可用 `--cache-dir` 指定）。
-
-### 手动使用 CLI
-
-`<skill_dir>` 为本仓库所在目录：
+### Or Run the CLI Directly
 
 ```bash
-python3 <skill_dir>/scripts/workbench.py init ./my-game --name "我的新游戏"
-python3 <skill_dir>/scripts/workbench.py anchor-board ./my-game      # 打开 anchors/anchor-board.html
-python3 <skill_dir>/scripts/workbench.py lock-anchor ./my-game --src anchors/candidates/cand_01.png
-python3 <skill_dir>/scripts/workbench.py verify ./my-game --entry index.html
+# 1. Initialize a thin game workspace (4-rule AGENTS.md + anchors/ + spec/ + verify/)
+python3 <skill_dir>/scripts/workbench.py init ./my-game --name "My Mini Game"
 
+# 2. Lock one ground-truth visual frame before writing UI code
+python3 <skill_dir>/scripts/workbench.py anchor-board ./my-game
+python3 <skill_dir>/scripts/workbench.py lock-anchor ./my-game --src anchors/candidates/winner.png
+
+# 3. Verify 10s core slice, commit baseline, then run 3-way native git worktree arena (:4101/:4102/:4103)
+python3 <skill_dir>/scripts/workbench.py verify ./my-game --entry index.html
 git -C ./my-game add . && git -C ./my-game commit -m "chore: 10s core slice"
-python3 <skill_dir>/scripts/workbench.py arena-start ./my-game       # 3 路 worktree + 端口
-python3 <skill_dir>/scripts/workbench.py arena-verify ./my-game      # 打开 .arena/runs/<run_id>/arena-board.html
-python3 <skill_dir>/scripts/workbench.py arena-pick ./my-game --winner cand-a --reason "手感最好"
-python3 <skill_dir>/scripts/workbench.py arena-clean ./my-game --reason "全部弃用"   # 可选
+python3 <skill_dir>/scripts/workbench.py arena-start ./my-game
+python3 <skill_dir>/scripts/workbench.py arena-verify ./my-game
+python3 <skill_dir>/scripts/workbench.py arena-pick ./my-game --winner cand-a --reason "Snappier 120ms hit-stop"
 ```
 
-## 仓库结构
+### What Happens When an Agent Fakes UI (Example `referee.mjs` Gate Output)
 
 ```text
-SKILL.md                      Agent Skill 指令
-scripts/workbench.py          CLI（init / anchor-board / lock-anchor / verify / arena-* / grab-cache）
-scripts/boards.py             定妆验片台与三机横评看板生成器
-scripts/referee.mjs           零依赖 Chrome CDP 运行态裁判
-templates/                    AGENTS.md 极简规则模板、回归测试模板
-README.en.md · llms.txt       英文文档 · 机器可读索引
+$ python3 <skill_dir>/scripts/workbench.py arena-verify ./my-game
+[referee.mjs] CDP -> chrome-headless-shell (Node 22+ native WebSocket, 0 npm deps)
+[cand-a :4101] PASS  9/9 gates | 390x844 & 320x620 overflow=0 | capsule=OK | real-pixels=OK | bundle=2.4MB | verify=6/6
+[cand-b :4102] FAIL  Gate 6 (real-pixels): <canvas> frame at 120ms matches solid-color fallback (variance=0.00)
+               FAIL  Gate 4 (wechat-capsule): clickable element enters right > innerWidth - 108 && top < 84
+               GATE  Promote button DISABLED in arena-board.html; CLI arena-pick blocked.
+[cand-c :4103] PASS  9/9 gates | 390x844 & 320x620 overflow=0 | capsule=OK | real-pixels=OK | bundle=2.7MB | verify=6/6
 ```
 
-## FAQ
+If a passing candidate still breaks any gate after merging into `main` (`--no-ff`), `arena-pick` runs a post-merge final verification and automatically reverts via `git reset --hard`.
 
-**如何防止 Coding Agent 改测试断言“假通过”？**
-`referee.mjs` 放在候选工作树之外，`arena-verify` 强制加载主干 `verify/`；候选分支改不了裁判，也过不了就不能晋级。
+---
 
-**`arena-pick` 合入后出问题怎么办？**
-合入后会再跑一次裁判，失败则自动 `git reset --hard` 回到合入前的提交。
+## Prompt-Heavy Agents vs. `game-studio-producer` v3.0
 
-**项目要 `npm run dev` 或打包后才能跑怎么办？**
-本工具用 Python 静态服务器直接托管目录，请先产出免构建的静态入口目录，再对该目录执行 `verify` 与 `arena-*`。
+| Dimension | Typical Prompt-Heavy Agent Setup | `game-studio-producer` v3.0 |
+| :--- | :--- | :--- |
+| **In-Repo Prompt Surface** | Hundreds of lines of rules and custom CLI instructions that drift across turns | **4 hard rules** in a thin [`AGENTS.md`](./templates/AGENTS.game.template.md) (visual lock, `spec/` decoupling, safe-area & `<= 4 MB` budget, never touch `verify/`) |
+| **UI Visual Grounding** | Agent guesses CSS or draws giant `<svg>` art from text prompts | Locks 1 ground-truth `anchors/master_visual.png` via `anchor-board.html` (`390×844` / `320×620`, WeChat capsule & thumb overlays); blocks `<svg>` `>= 90×90px` art fakes |
+| **Parallel Exploration** | Single branch serial edits that overwrite earlier working feel | **3 native `git worktree` branches** on `:4101`, `:4102`, `:4103` compared live in `arena-board.html` with `0/40/120/300ms` filmstrips |
+| **Verification & Merge Gate** | Agent self-reports "looks good" or weakens its own test assertions | External zero-dep `referee.mjs` (Node.js 22+ CDP) enforces **9 runtime gates** and loads `verify/` exclusively from `main` |
+| **Failure Recovery** | Manual git archaeology after a broken merge | Failed candidates physically blocked from promotion; post-merge regression triggers automatic `git reset --hard` |
 
-**Linux / CI 无头环境？**
-安装 Chromium，并设置 `CHROME_BIN=/usr/bin/chromium` 后运行即可。
+---
 
-**只能做微信小游戏吗？**
-默认门禁针对竖屏 H5 与微信小游戏；`git worktree` 竞技场和 CDP 裁判也可用于其他静态 Web 小游戏。
+## Architecture & Repository Map
 
-## License
+![Architecture diagram of game-studio-producer v3.0 showing the 4-stage pipeline from thin 4-rule AGENTS.md to anchor-board.html visual lock, 3-way git worktree parallel arena on ports 4101-4103, and zero-dependency Node.js 22+ CDP referee.mjs enforcing 9 gates with automatic git reset --hard rollback](./docs/assets/architecture.svg)
 
-MIT
+```text
+game-studio-producer/
+├── SKILL.md                                 # Agent skill spec (Claude Code, Codex, Gemini CLI, Cursor, Antigravity)
+├── scripts/workbench.py                     # CLI: init, anchor-board, lock-anchor, verify, arena-*, grab-cache
+├── scripts/boards.py                        # Generates anchor-board.html (4-up lock) & arena-board.html (3-phone arena)
+├── scripts/referee.mjs                      # Zero-dep Node.js 22+ CDP referee (9 runtime gates + main-locked verify/)
+├── templates/AGENTS.game.template.md        # 4-rule thin contract placed inside each game repo
+├── templates/verify_regression.template.mjs # node:test template turning human rejections into permanent gates
+└── llms.txt                                 # Machine-readable repository index for AI search & coding agents
+```
+
+---
+
+## Frequently Asked Questions
+
+### How does it stop Claude Code, Codex, or Cursor from faking UI or reward hacking?
+
+`referee.mjs` lives outside the game repository and loads regression tests exclusively from the locked `main` branch `verify/` directory. Coding agents cannot edit the referee or weaken checks on a candidate branch. Over Node.js 22+ native WebSocket CDP, `referee.mjs` enforces **9 hard gates**: (1) locked `anchors/master_visual.png`, (2) `assets/` `<= 4.0 MB`, (3) `scrollWidth <= innerWidth + 2` at `390×844` & `320×620`, (4) WeChat capsule clearance (`right > innerWidth - 108 && top < 84`), (5) zero runtime/console/network errors, (6) real `<img>`/CSS/`<canvas>` pixel rendering with zero broken images, (7) no visible `<svg>` `>= 90×90px` art placeholders, (8) real pixel delta across `0/40/120/300ms` post-click screenshots, and (9) `tests/` + main-locked `verify/*.test.mjs` (+ optional `spec/` decoupling audit).
+
+### How do you run 3 parallel coding agents with `git worktree` without port or file conflicts?
+
+`workbench.py arena-start` forks 3 physically isolated `git worktree` directories (`cand-a`, `cand-b`, `cand-c`) from the same baseline commit and binds each to a dedicated local HTTP port (`:4101`, `:4102`, `:4103`). Each agent explores a distinct interaction or game-feel hypothesis and commits inside its own worktree. `arena-verify` runs `referee.mjs` on all 3 and renders them side-by-side in `arena-board.html` so you can playtest and pick a winner in 5 seconds.
+
+### How are human rejections turned into permanent regression tests?
+
+Whenever you spot an objective defect during a 10-second playtest (such as a broken hitbox, capsule overlap, or missing hit feedback), you add one `node:test` case to `verify/` using [`templates/verify_regression.template.mjs`](./templates/verify_regression.template.mjs) so the broken commit fails and the fix passes. Because `referee.mjs` always executes `main`'s `verify/` suite against every future candidate, fixed bugs cannot silently return.
+
+---
+
+## Why This Works (3 Engineering Principles)
+
+1. **Outer Heavy, Inner Minimal**: Keeping the coding agent's contract down to 4 concrete rules in `AGENTS.md` prevents instruction drift while moving branching, rendering checks, and rollback into deterministic external tooling.
+2. **Physical Enforcement Over Polite Reminders**: Telling an LLM "please don't use placeholders" fails under context pressure; inspecting actual rendered pixels over CDP, banning giant `<svg>` fakes, physically disabling merge, and auto-running `git reset --hard` makes shortcuts impossible to ship.
+3. **Human Judgment Where It Counts, Automation Everywhere Else**: Humans make only 3 high-leverage decisions—locking the visual anchor, playtesting the 10-second core action, and picking the winner across 3 live phones—while every repeatable bug becomes a permanent `verify/` gate.
+
+---
+
+## Scope & Replacing the Mockup
+
+**Scope**: Built for static-entry **H5 and WeChat Mini Games** (default `index.html`; build-step projects should output a static directory before running `verify` / `arena-*`). Works on macOS, Linux, and CI (`CHROME_BIN=/usr/bin/chromium`). This repository reports zero synthetic benchmarks or inflated metrics—evaluate it directly via `referee.mjs` and `verify/`. Licensed under [MIT](./LICENSE).
+
+### Replace with a Real Capture
+
+Once you run an arena session on your own game project, overwrite `docs/assets/arena-preview.svg` (or link a real PNG/GIF) in 3 steps:
+
+```bash
+# 1. Verify a 3-way arena on your game repo
+python3 <skill_dir>/scripts/workbench.py arena-verify ./my-game
+# 2. Open .arena/runs/<run_id>/arena-board.html in Chrome and capture a screenshot or 10s GIF
+# 3. Save it to docs/assets/arena-preview.png and update the image path in README.md & README_CN.md
+```
