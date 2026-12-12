@@ -1,0 +1,36 @@
+# game-studio-producer (v3.0)
+
+> Quality-First Arena Workbench & Agent Skill for AI-assisted HTML5 (H5) and WeChat Mini Game development.
+
+## Core Identity
+- **Name**: game-studio-producer v3.0
+- **Repository**: https://github.com/qingpao523/game-studio-producer
+- **License**: MIT
+- **Format**: Agent Skill (`SKILL.md` compatible with Claude Code, Codex CLI, Gemini CLI, Cursor, Antigravity, agentskills.io) + zero-dependency Python/Node.js CLI workbench.
+- **Dependencies**: Python 3.10+ (stdlib only), Node.js 22+ (native WebSocket & `node:test`, zero npm packages), Git (`git worktree`), local Chrome/Chromium/Edge/`chrome-headless-shell` (optional `CHROME_BIN` env var).
+
+## Key Architecture Principles
+1. **Minimal Inside**: Coding agents receive only a 4-rule `AGENTS.md` (`templates/AGENTS.game.template.md`), a single locked visual ground truth (`anchors/master_visual.png`), and clean separation of `spec/`, `engine/`, `assets/`, `verify/`, and `tests/`.
+2. **Heavyweight Guardrails Outside**:
+   - **Visual Anchor Arena**: `workbench.py anchor-board` renders a 4-up HTML review board (`390x844` / `320x620`, WeChat capsule zone, thumb zone); `lock-anchor` locks `anchors/master_visual.png`.
+   - **Independent Runtime Referee (`scripts/referee.mjs`)**: Runs outside candidate worktrees via Chrome DevTools Protocol (CDP), verifying:
+     1. Locked `anchors/master_visual.png` exists
+     2. Asset budget (`assets/` <= 4.0 MB default)
+     3. Zero horizontal overflow at `390x844` and `320x620`
+     4. WeChat Mini Game top-right capsule safe zone (`right > innerWidth - 108 && top < 84`)
+     5. Zero console/runtime errors and zero failed network requests
+     6. Zero broken `<img>` elements and real pixel/canvas rendering when raster assets exist
+     7. No large code-drawn `<svg>` art placeholders (`>= 90x90px`)
+     8. Live interaction delta (`0ms / 40ms / 120ms / 300ms` screenshots after primary action click)
+     9. Locked `verify/` & `tests/` `node:test` regressions + optional `spec/` decoupling audit
+   - **3-Way Git Worktree Parallel Arena**: `arena-start` creates 3 isolated worktrees (`cand-a`, `cand-b`, `cand-c`) with dedicated local HTTP servers (`:4101/:4102/:4103`); `arena-verify` runs `referee.mjs` on all candidates and generates `arena-board.html`; `arena-pick` blocks unverified/failed branches, merges the winner (`--no-ff`), runs a post-merge final referee check (auto `git reset --hard` on failure), and cleans up worktrees and servers.
+
+## Key Files
+- `SKILL.md`: Agent skill workflow instructions and 4 quality bottom lines.
+- `README.md`: Chinese documentation with GEO framing and quickstart.
+- `README.en.md`: English documentation.
+- `scripts/workbench.py`: Main CLI (`init`, `anchor-board`, `lock-anchor`, `verify`, `arena-start`, `arena-verify`, `arena-pick`, `arena-clean`, `grab-cache`).
+- `scripts/boards.py`: HTML generators for `anchor-board.html` and `arena-board.html`.
+- `scripts/referee.mjs`: Zero-dependency headless Chrome CDP runtime referee.
+- `templates/AGENTS.game.template.md`: Minimal 4-rule `AGENTS.md` template for game projects.
+- `templates/verify_regression.template.mjs`: `node:test` template for turning human rejections into permanent regression tests.
